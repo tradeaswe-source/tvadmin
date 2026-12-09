@@ -58,8 +58,7 @@ import ProductsOverview from './products/ProductsOverview';
 import StakingAdmin from './products/StakingAdmin';
 import StocksAdmin from './products/StocksAdmin';
 import InstrumentsAdmin from './products/InstrumentsAdmin';
-import { ColdStorageAdmin, WalletsAdmin } from './products/VaultsCardsWallets';
-import { CardSettings, CardInvoices } from './products/CardSystem';
+import { WalletsAdmin } from './products/WalletsAdmin';
 import { SmartTraderAdmin, BotInvoices } from './products/SmartTraderAdmin';
 import { BlogAdmin } from './products/BlogAdmin';
 import { FaqAdmin } from './products/FaqAdmin';
@@ -106,8 +105,6 @@ function App() {
             <Route path="staking" element={<StakingAdmin />} />
             <Route path="stocks" element={<StocksAdmin />} />
             <Route path="instruments" element={<InstrumentsAdmin />} />
-            <Route path="cold-storage" element={<ColdStorageAdmin />} />
-            <Route path="cards" element={<Navigate to="/card-invoices" replace />} />
             <Route path="wallets" element={<WalletsAdmin />} />
             <Route path="markets" element={<MarketsAdmin />} />
             <Route path="packages" element={<PackageTradesAdmin />} />
@@ -148,15 +145,11 @@ function App() {
             <Route path="settings" element={<TradeSettings />} />
           </Route>
 
-          <Route path="cards/*" element={<Navigate to="/card-invoices" replace />} />
-
-          <Route path="card-settings" element={<CardSettings />} />
           <Route path="ai-smart-trader" element={<SmartTraderAdmin />} />
           <Route path="blog" element={<BlogAdmin />} />
           <Route path="faq" element={<FaqAdmin />} />
           <Route path="rewards" element={<RewardsAdmin />} />
           <Route path="reward-invoices" element={<RewardInvoices />} />
-          <Route path="card-invoices" element={<CardInvoices />} />
           <Route path="accounts-package" element={<AccountsPackage />} />
 
           <Route path="popup">
@@ -174,7 +167,6 @@ function App() {
             <Route path="upgrade-invoice" element={<UpgradeInvoice />} />
             <Route path="other-invoice" element={<OtherInvoice />} />
             <Route path="bot-invoice" element={<BotInvoices />} />
-            <Route path="card-invoice" element={<CardInvoices />} />
           </Route>
 
           <Route path="assignments">

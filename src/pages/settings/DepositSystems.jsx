@@ -25,7 +25,7 @@ function DynamicDepositSwitch() {
       <p className={`text-xs ${data.enabled ? 'text-emerald-400' : 'text-amber-400'}`}>
         {data.enabled
           ? 'On: users can deposit with the payment methods below (bank transfer and others).'
-          : 'Off: users who pick bank transfer or another payment method see the message below and cannot deposit. Upgrades, cards and other payments are not affected.'}
+          : 'Off: users who pick bank transfer or another payment method see the message below and cannot deposit. Upgrades and other payments are not affected.'}
       </p>
       <label className="block mt-4">
         <span className="block text-xs font-medium text-[#9CA3AF] mb-1">Message shown while it is off</span>

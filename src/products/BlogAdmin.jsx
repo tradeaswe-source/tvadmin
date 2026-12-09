@@ -17,7 +17,7 @@ const PROSE = `
 .blog-prose h2{font-size:20px}.blog-prose h3{font-size:17px}.blog-prose h4{font-size:15px}
 .blog-prose a{color:#fb9b4b;text-decoration:underline}
 .blog-prose ul{list-style:disc;padding-left:1.3em}.blog-prose ol{list-style:decimal;padding-left:1.3em}
-.blog-prose blockquote{border-left:2px solid #19c2ad;padding-left:12px;color:#fff}
+.blog-prose blockquote{border-left:2px solid #7c5cff;padding-left:12px;color:#fff}
 .blog-prose code{background:#303943;padding:1px 5px;border-radius:5px;font-size:12px}
 .blog-prose img{width:100%;border-radius:12px}.blog-prose hr{border:0;height:1px;background:#3A4451}
 `;

@@ -1,7 +1,7 @@
 // One screen for the health of every product plus the feature switches and fees.
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { LayoutGrid, Coins, LineChart, Lock, CreditCard, Wallet, Activity, Bot, Users, Cpu, Copy } from 'lucide-react';
+import { LayoutGrid, Coins, LineChart, Wallet, Activity, Bot, Users, Cpu, Copy } from 'lucide-react';
 import { Page, Card, Stat, Button, Field, Toggle, inputCls, Loading, ErrorBox, useApi, useLoad, useAction, money, num } from './kit';
 
 const TILES = [
@@ -10,8 +10,6 @@ const TILES = [
   { key: 'liveMarkets', label: 'Live markets', icon: Activity, to: '/products/markets', value: (d, c) => money(d.total, c), hint: (d) => `${d.count} open positions (margin)` },
   { key: 'tradingPackages', label: 'Trading packages', icon: Bot, to: '/products/packages', value: (d, c) => money(d.total, c), hint: (d) => `${d.count} running` },
   { key: 'copyTrading', label: 'Copy trading', icon: Copy, to: '/copy-trading', value: (d, c) => money(d.total, c), hint: (d) => `${d.count} live copies` },
-  { key: 'coldStorage', label: 'Cold storage', icon: Lock, to: '/products/cold-storage', value: (d, c) => money(d.total, c), hint: (d) => `${d.count} vaults` },
-  { key: 'cards', label: 'Cards', icon: CreditCard, to: '/card-invoices', value: (d) => num(d.active, 0), hint: (d) => `active cards${d.toReview ? ` · ${d.toReview} to review` : ''}` },
   { key: 'mining', label: 'Mining', icon: Cpu, to: '/mining', value: (d) => num(d.activeSessions, 0), hint: () => 'sessions running' }
 ];
 
@@ -35,12 +33,6 @@ function Config() {
           <Toggle checked={!!form.investing?.stakingEnabled} onChange={(v) => set('investing', 'stakingEnabled', v)} label="Staking" />
           <Toggle checked={!!form.investing?.walletConnectEnabled} onChange={(v) => set('investing', 'walletConnectEnabled', v)} label="Connect wallet" />
         </div>
-        <div className="space-y-3">
-          <p className="text-[11px] uppercase tracking-wide text-[#6B7280]">Cold storage</p>
-          <Toggle checked={!!form.coldStorage?.enabled} onChange={(v) => set('coldStorage', 'enabled', v)} label="Enabled" />
-          <Field label="Unlock delay (hours)"><input type="number" min="0" className={inputCls} value={form.coldStorage?.unlockDelayHours ?? ''} onChange={(e) => set('coldStorage', 'unlockDelayHours', e.target.value)} /></Field>
-          <Field label="Minimum deposit (base currency)"><input type="number" min="0" className={inputCls} value={form.coldStorage?.minDeposit ?? ''} onChange={(e) => set('coldStorage', 'minDeposit', e.target.value)} /></Field>
-        </div>
       </div>
     </Card>
   );
@@ -60,7 +52,7 @@ export default function ProductsOverview() {
             <Stat i={0} label="Users" value={num(d.users, 0)} />
             <Stat i={1} label="Spendable balances" value={money(d.userBalances.total, d.currency)} tone="blue" />
             <Stat i={2} label="Working in products" tone="up"
-              value={money(['liveMarkets', 'tradingPackages', 'copyTrading', 'coldStorage'].reduce((s, k) => s + (d[k]?.total || 0), 0), d.currency)} />
+              value={money(['liveMarkets', 'tradingPackages', 'copyTrading'].reduce((s, k) => s + (d[k]?.total || 0), 0), d.currency)} />
             <Stat i={3} label="Mining sessions" value={num(d.mining?.activeSessions || 0, 0)} hint="running now" />
           </div>
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 mb-5">
