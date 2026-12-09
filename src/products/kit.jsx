@@ -1,4 +1,4 @@
-// Small UI kit for the product-management screens (real estate, staking,
+// Small UI kit for the product-management screens (staking,
 // stocks, cold storage, cards, wallets, live markets, mining catalog, FX…).
 // Matches the panel's palette: page #22282e, cards #282F36, inputs #303943.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';

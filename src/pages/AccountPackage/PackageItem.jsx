@@ -61,12 +61,6 @@ const PackageItem = ({ pkg, currency, handleEditPackage, handleDeletePackage, to
                 <span className="text-sm text-[#A5AFC4] ml-1">{pkg.threshold}</span>
               </div>
             )}
-            {pkg.requiredSignal && (
-              <div>
-                <span className='text-sm text-[#6B7280]'>Required Signal:</span>
-                <span className='text-sm text-[#A5AFC4] ml-1'>{pkg.requiredSignal}</span>
-              </div>
-            )}
           </div>
         </div>
         

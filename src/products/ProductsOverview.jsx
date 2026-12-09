@@ -1,11 +1,10 @@
 // One screen for the health of every product plus the feature switches and fees.
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { LayoutGrid, Building2, Coins, LineChart, Lock, CreditCard, Wallet, Activity, Bot, Users, Cpu, Copy } from 'lucide-react';
+import { LayoutGrid, Coins, LineChart, Lock, CreditCard, Wallet, Activity, Bot, Users, Cpu, Copy } from 'lucide-react';
 import { Page, Card, Stat, Button, Field, Toggle, inputCls, Loading, ErrorBox, useApi, useLoad, useAction, money, num } from './kit';
 
 const TILES = [
-  { key: 'realEstate', label: 'Real estate', icon: Building2, to: '/products/real-estate', value: (d, c) => money(d.total, c), hint: (d) => `${d.count} active investments` },
   { key: 'staking', label: 'Staking', icon: Coins, to: '/products/staking', value: (d) => num(d.count, 0), hint: () => 'active stakes' },
   { key: 'stocks', label: 'Stocks', icon: LineChart, to: '/products/stocks', value: (d) => num(d.holders, 0), hint: () => 'open holdings' },
   { key: 'liveMarkets', label: 'Live markets', icon: Activity, to: '/products/markets', value: (d, c) => money(d.total, c), hint: (d) => `${d.count} open positions (margin)` },
@@ -33,7 +32,6 @@ function Config() {
         <div className="space-y-3">
           <p className="text-[11px] uppercase tracking-wide text-[#6B7280]">Investing</p>
           <Toggle checked={!!form.investing?.stocksEnabled} onChange={(v) => set('investing', 'stocksEnabled', v)} label="Stocks" />
-          <Toggle checked={!!form.investing?.realEstateEnabled} onChange={(v) => set('investing', 'realEstateEnabled', v)} label="Real estate" />
           <Toggle checked={!!form.investing?.stakingEnabled} onChange={(v) => set('investing', 'stakingEnabled', v)} label="Staking" />
           <Toggle checked={!!form.investing?.walletConnectEnabled} onChange={(v) => set('investing', 'walletConnectEnabled', v)} label="Connect wallet" />
         </div>
@@ -62,8 +60,8 @@ export default function ProductsOverview() {
             <Stat i={0} label="Users" value={num(d.users, 0)} />
             <Stat i={1} label="Spendable balances" value={money(d.userBalances.total, d.currency)} tone="blue" />
             <Stat i={2} label="Working in products" tone="up"
-              value={money(['realEstate', 'liveMarkets', 'tradingPackages', 'copyTrading', 'coldStorage'].reduce((s, k) => s + (d[k]?.total || 0), 0), d.currency)} />
-            <Stat i={3} label="Open real-estate projects" value={num(d.realEstate.projects?.open || 0, 0)} hint={`${d.realEstate.projects?.closed || 0} closed`} />
+              value={money(['liveMarkets', 'tradingPackages', 'copyTrading', 'coldStorage'].reduce((s, k) => s + (d[k]?.total || 0), 0), d.currency)} />
+            <Stat i={3} label="Mining sessions" value={num(d.mining?.activeSessions || 0, 0)} hint="running now" />
           </div>
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 mb-5">
             {TILES.map((t, i) => (

@@ -118,17 +118,6 @@ const PackageForm = ({
           />
         </div>
 
-        <div>
-          <label className="block text-xs md:text-sm font-medium text-[#6B7280] mb-2">Required Signal</label>
-          <input
-            type="number"
-            className="w-full bg-[#303943] border border-[#3A4451] text-[#A5AFC4] p-2 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent mb-4"
-            placeholder="Required Signal"
-            value={newPackage.requiredSignal}
-            onChange={(e) => setNewPackage({...newPackage, requiredSignal: e.target.value})}
-            disabled={isLoading}
-          />
-        </div>
       </div>
 
       <div className="mb-4">

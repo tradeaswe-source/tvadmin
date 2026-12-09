@@ -176,7 +176,6 @@ function WalletTab({ user, onSaved }) {
 function ControlsTab({ user, onSaved, onDeleted }) {
   const api = useApi();
   const { busy, run } = useAction();
-  const [signal, setSignal] = useState(user.signalStrength ?? 0);
   const [pw, setPw] = useState({ newPassword: '', confirmPassword: '' });
   const [reason, setReason] = useState('');
   const [blockOpen, setBlockOpen] = useState(false);
@@ -212,14 +211,6 @@ function ControlsTab({ user, onSaved, onDeleted }) {
             {user.withdrawalLocked ? <><Unlock size={12} />Unlock</> : <><Lock size={12} />Lock</>}
           </Button>
         </div>
-      </Section>
-
-      <Section title="Signal strength" hint="Gates trading, withdrawals and packages that require a minimum signal.">
-        <div className="flex items-center gap-3">
-          <input type="range" min="0" max="100" value={signal} onChange={(e) => setSignal(Number(e.target.value))} className="flex-1 accent-blue-500" />
-          <span className="w-10 text-right text-xs text-white tabular-nums">{signal}%</span>
-        </div>
-        <div className="flex justify-end"><Button size="sm" busy={busy === 'signal'} disabled={signal === (user.signalStrength ?? 0)} onClick={() => run('signal', () => api.patch(`/admin/users/${user._id}/signal`, { strength: signal }).then(onSaved), 'Signal updated')}>Save signal</Button></div>
       </Section>
 
       <Section title="Account package">

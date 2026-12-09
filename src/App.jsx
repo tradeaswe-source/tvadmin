@@ -17,7 +17,6 @@ import Withdrawal from './pages/transactions/Withdrawal';
 import UpgradeInvoice from './pages/transactions/UpgradeInvoice';
 import OtherInvoice from './pages/transactions/OtherInvoice';
 import BotInvoice from './pages/transactions/BotInvoice';
-import SignalInvoice from './pages/transactions/SignalInvoice';
 import AssignmentsPopup from './pages/assignments/AssignmentsPopup';
 import AssignmentsForms from './pages/assignments/AssignmentsForms';
 import AssignmentsInvoice from './pages/assignments/AssignmentsInvoice';
@@ -55,13 +54,10 @@ import ErrorBoundary from './components/ErrorBoundary';
 import PageNotFound from './components/PageNotFound';
 import ProtectedRoute from './components/ProtectedRoute';
 
-import SignalPackage from './pages/SignalPackage/SignalPackage';
 import ProductsOverview from './products/ProductsOverview';
-import RealEstateAdmin from './products/RealEstateAdmin';
 import StakingAdmin from './products/StakingAdmin';
 import StocksAdmin from './products/StocksAdmin';
 import InstrumentsAdmin from './products/InstrumentsAdmin';
-import NftAdmin from './products/NftAdmin';
 import { ColdStorageAdmin, WalletsAdmin } from './products/VaultsCardsWallets';
 import { CardSettings, CardInvoices } from './products/CardSystem';
 import { SmartTraderAdmin, BotInvoices } from './products/SmartTraderAdmin';
@@ -107,11 +103,9 @@ function App() {
 
           <Route path="products">
             <Route index element={<ProductsOverview />} />
-            <Route path="real-estate" element={<RealEstateAdmin />} />
             <Route path="staking" element={<StakingAdmin />} />
             <Route path="stocks" element={<StocksAdmin />} />
             <Route path="instruments" element={<InstrumentsAdmin />} />
-            <Route path="nfts" element={<NftAdmin />} />
             <Route path="cold-storage" element={<ColdStorageAdmin />} />
             <Route path="cards" element={<Navigate to="/card-invoices" replace />} />
             <Route path="wallets" element={<WalletsAdmin />} />
@@ -145,7 +139,6 @@ function App() {
           <Route path="messaging" element={<Messaging />} />
           <Route path="browsinghistory" element={<Browsinghistory />} />
 
-          <Route path="nfttrading/*" element={<Navigate to="/products/nfts" replace />} />
 
           <Route path="trades">
             <Route index element={<Navigate to="/trades/packages" replace />} />
@@ -165,7 +158,6 @@ function App() {
           <Route path="reward-invoices" element={<RewardInvoices />} />
           <Route path="card-invoices" element={<CardInvoices />} />
           <Route path="accounts-package" element={<AccountsPackage />} />
-          <Route path="signal-packages" element={<SignalPackage />} />
 
           <Route path="popup">
             <Route index element={<PopupForm />} />
@@ -182,7 +174,6 @@ function App() {
             <Route path="upgrade-invoice" element={<UpgradeInvoice />} />
             <Route path="other-invoice" element={<OtherInvoice />} />
             <Route path="bot-invoice" element={<BotInvoices />} />
-            <Route path="signal-invoice" element={<SignalInvoice />} />
             <Route path="card-invoice" element={<CardInvoices />} />
           </Route>
 

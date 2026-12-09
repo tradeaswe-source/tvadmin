@@ -1,393 +1,213 @@
-import { useState } from "react";
-import useBrand, { BrandLogo } from "../hooks/useBrand";
+// Admin navigation: sections of pages with a quick filter on top ("/" focuses it).
+// Pages with sub-pages open inline along a guide line; the section you are in opens by itself.
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { 
-  X, Home, User, MessageSquare, Repeat, Package, 
-  AlertCircle, FileText, DollarSign, Clipboard,
-  LifeBuoy, Settings, ChevronDown, ChevronRight, 
-  CreditCard, CheckCircle, MapPin, UserCheck, History, Image,
-  Cpu, Drill, Zap, Award, Users, BarChart, Copy, Bell, LayoutGrid, Newspaper, HelpCircle, Trophy,
+import useBrand, { BrandLogo } from "../hooks/useBrand";
+import { useAuth } from "../context/AuthContext";
+import {
+  X, Home, User, MessageSquare, Repeat, Package, AlertCircle, DollarSign, Clipboard,
+  LifeBuoy, Settings, ChevronDown, UserCheck, History, Cpu, Users, Bell, LayoutGrid, Newspaper,
+  HelpCircle, Trophy, Search, LogOut, KeyRound,
 } from "lucide-react";
 
-const SidebarItem = ({ icon, text, to, hasChildren = false, expanded = false, onClick }) => {
-  const location = useLocation();
-  const isActive = location.pathname === to || location.pathname.startsWith(`${to}/`);
-  
-  return (
-    <div className="w-full">
-      {hasChildren ? (
-        <button 
-          className={`flex items-center rounded-lg justify-between w-55 px-3 py-2 text-sm mb-1 transition-all duration-200 ${
-            isActive
-              ? "bg-blue-600/15 text-white" 
-              : "text-[#A5AFC4] hover:bg-[#303943] hover:text-white"
-          }`}
-          onClick={onClick}
-        >
-          <div className="flex items-center">
-            <span className="mr-2">{icon}</span>
-            <span className="font-medium">{text}</span>
-          </div>
-          <span className="text-[#A5AFC4]">
-            {expanded ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
-          </span>
-        </button>
-      ) : (
-        <Link 
-          to={to} 
-          className={`flex items-center rounded-lg px-3 py-2 text-sm mb-1 transition-all duration-200 ${
-            isActive
-              ? "bg-blue-600/15 text-white font-medium shadow-[inset_2px_0_0_var(--color-blue-500)]" 
-              : "text-[#A5AFC4] hover:bg-[#303943] hover:text-white"
-          }`}
-        >
-          <span className="mr-2">{icon}</span>
-          <span className="font-medium">{text}</span>
-        </Link>
-      )}
-    </div>
-  );
-};
+export const NAV = [
+  { title: "Overview", items: [
+    { text: "Dashboard", to: "/", icon: Home, exact: true },
+    { text: "Products", to: "/products", icon: LayoutGrid, children: [
+      ["Overview", "/products"], ["Staking", "/products/staking"], ["Stocks", "/products/stocks"],
+      ["Tradable markets", "/products/instruments"], ["Cold storage", "/products/cold-storage"], ["Card settings", "/card-settings"],
+      ["AI Smart Trader", "/ai-smart-trader"], ["Connected wallets", "/products/wallets"],
+    ] },
+  ] },
+  { title: "People", items: [
+    { text: "Users", to: "/users", icon: User },
+    { text: "Verification", to: "/verification", icon: UserCheck, children: [
+      ["ID", "/verification/id"], ["Face", "/verification/facial"], ["Address", "/verification/address"],
+    ] },
+    { text: "Messaging", to: "/messaging", icon: MessageSquare },
+    { text: "Support", to: "/support", icon: LifeBuoy },
+    { text: "Browsing history", to: "/browsinghistory", icon: History },
+    { text: "Notifications", to: "/notifications", icon: Bell },
+  ] },
+  { title: "Money", items: [
+    { text: "Transactions", to: "/transactions", icon: DollarSign, also: ["/card-invoices"], children: [
+      ["Deposits", "/transactions/deposit"], ["Crypto deposits", "/transactions/crypto-deposits"], ["Withdrawals", "/transactions/withdrawal"],
+      ["Upgrade invoices", "/transactions/upgrade-invoice"], ["Other invoices", "/transactions/other-invoice"], ["Bot invoices", "/transactions/bot-invoice"],
+      ["Card invoices", "/card-invoices"],
+    ] },
+    { text: "Withdrawal tokens", to: "/withdrawal-token", icon: KeyRound },
+    { text: "Account packages", to: "/accounts-package", icon: Package },
+  ] },
+  { title: "Markets", items: [
+    { text: "Trades", to: "/trades", icon: Repeat, children: [
+      ["Package trades", "/trades/packages"], ["Live markets", "/trades/markets"], ["Trade settings", "/trades/settings"],
+    ] },
+    { text: "Copy trading", to: "/copy-trading", icon: Users, children: [
+      ["Traders", "/copy-trading"], ["Copied trades", "/copy-trading/copied-trades"], ["Trader management", "/copy-trading/trader-management"],
+    ] },
+    { text: "Mining", to: "/mining", icon: Cpu, children: [
+      ["Overview", "/mining/overview"], ["Shop catalog", "/mining/catalog"], ["Pools", "/mining/pools"], ["Equipment", "/mining/equipment"],
+      ["Sessions", "/mining/sessions"], ["Rewards", "/mining/rewards"], ["Boosters", "/mining/boosters"], ["Analytics", "/mining/analytics"], ["User stats", "/mining/user-stats"],
+    ] },
+    { text: "Trader rewards", to: "/rewards", icon: Trophy, also: ["/reward-invoices"], children: [
+      ["Milestones & settings", "/rewards"], ["Reward invoices", "/reward-invoices"],
+    ] },
+  ] },
+  { title: "Engagement", items: [
+    { text: "Popups", to: "/popup", icon: AlertCircle, children: [
+      ["Forms", "/popup/form"], ["Invoices", "/popup/invoice"], ["Messages", "/popup/messages"],
+    ] },
+    { text: "Assignments", to: "/assignments", icon: Clipboard, children: [
+      ["Popups", "/assignments/popup"], ["Forms", "/assignments/forms"], ["Invoices", "/assignments/invoice"],
+    ] },
+    { text: "Blog", to: "/blog", icon: Newspaper },
+    { text: "FAQ", to: "/faq", icon: HelpCircle },
+  ] },
+  { title: "System", items: [
+    { text: "Settings", to: "/settings", icon: Settings, children: [
+      ["Site & access rules", "/settings/sitesettings"], ["Deposits", "/settings/depositsettings"], ["Withdrawals", "/settings/withdrawalsettings"],
+      ["Currencies", "/settings/currency"], ["Appearance", "/settings/appearance"], ["Trading mode", "/settings/trading-mode"],
+    ] },
+  ] },
+];
 
-const NestedItem = ({ text, to }) => {
-  const location = useLocation();
-  const isActive = location.pathname === to;
-  
-  return (
-    <Link 
-      to={to} 
-      className={`flex items-center pl-10 py-1.5 text-xs mb-1 ${
-        isActive 
-          ? "text-blue-400 font-medium" 
-          : "text-[#A5AFC4] hover:text-white"
-      }`}
-    >
-      <span>{text}</span>
-    </Link>
-  );
-};
+const under = (path, to) => path === to || path.startsWith(`${to}/`);
+const itemOn = (path, it) => (it.exact ? path === it.to : under(path, it.to) || (it.also || []).some((p) => under(path, p)) || (it.children || []).some(([, to]) => under(path, to)));
+
+/** "Section / Page" for the header breadcrumb. */
+export function crumbFor(path) {
+  for (const g of NAV) {
+    for (const it of g.items) {
+      if (!itemOn(path, it)) continue;
+      const child = (it.children || []).filter(([, to]) => under(path, to)).sort((a, b) => b[1].length - a[1].length)[0];
+      return { section: g.title, page: it.text, sub: child && child[0] !== it.text ? child[0] : null };
+    }
+  }
+  return { section: "Admin", page: "", sub: null };
+}
 
 export default function Sidebar({ sidebarOpen, toggleSidebar }) {
-  useBrand(); // titles the browser tab with the site name
-  const [expandedMenu, setExpandedMenu] = useState(null);
+  const brand = useBrand(); // also titles the browser tab with the site name
+  const { user, logout } = useAuth();
+  const { pathname } = useLocation();
+  const [q, setQ] = useState("");
+  const [open, setOpen] = useState(() => NAV.flatMap((g) => g.items).find((it) => it.children && itemOn(pathname, it))?.to || null);
+  const filterRef = useRef(null);
 
-  const toggleMenu = (menuName) => {
-    if (expandedMenu === menuName) {
-      setExpandedMenu(null);
-    } else {
-      setExpandedMenu(menuName);
+  useEffect(() => {
+    const it = NAV.flatMap((g) => g.items).find((x) => x.children && itemOn(pathname, x));
+    if (it) setOpen(it.to);
+  }, [pathname]);
+
+  // "/" jumps to the menu filter.
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key !== "/" || /input|textarea|select/i.test(document.activeElement?.tagName || "")) return;
+      e.preventDefault();
+      filterRef.current?.focus();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  // Filtering flattens everything into matching links.
+  const matches = useMemo(() => {
+    const term = q.trim().toLowerCase();
+    if (!term) return null;
+    const out = [];
+    for (const g of NAV) {
+      for (const it of g.items) {
+        if (!it.children && it.text.toLowerCase().includes(term)) out.push({ text: it.text, to: it.to, where: g.title, icon: it.icon });
+        for (const [text, to] of it.children || []) {
+          if (`${it.text} ${text}`.toLowerCase().includes(term)) out.push({ text, to, where: it.text, icon: it.icon });
+        }
+      }
     }
-  };
+    return out;
+  }, [q]);
 
-  const isMenuExpanded = (menuName) => expandedMenu === menuName;
+  const name = user?.name || user?.email || "Administrator";
+  const initials = (user?.name || user?.email || "A").split(/[\s@.]+/).filter(Boolean).slice(0, 2).map((s) => s[0]).join("").toUpperCase();
 
   return (
-    <aside 
-      className={`fixed lg:relative border-r border-blue-600/40 top-0 left-0 z-30 w-64 h-screen bg-[#282F36] transition-transform duration-300 ease-in-out ${
-        sidebarOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
-      }`}
-    >
-      {/* Header */}
-      <div className="flex items-center justify-between p-3 h-[65px] flex-shrink-0">
-        <div className="flex items-center">
-          <BrandLogo className="w-8 h-8" />
-        </div>
-        <button className="text-white lg:hidden" onClick={toggleSidebar}>
-          <X size={18} />
-        </button>
+    <aside className={`adm-side ${sidebarOpen ? "is-open" : ""}`} aria-label="Admin navigation">
+      <div className="adm-side-head">
+        <Link to="/" className="flex items-center gap-2.5 min-w-0">
+          <BrandLogo className="w-7 h-7 shrink-0" />
+          <span className="adm-side-tag">Admin</span>
+        </Link>
+        <button type="button" className="adm-icon-btn lg:hidden ml-auto" onClick={toggleSidebar} aria-label="Close menu"><X size={16} /></button>
       </div>
-      
-      <div className="ml-[12px] max-w-[calc(100%-30px)] border-b border-gray-700"/>
 
-      {/* Scrollable Content */}
-      <div className="h-[calc(100vh-65px)] overflow-y-auto px-3 custom-scrollbar">
-        <style>{`
-          .custom-scrollbar::-webkit-scrollbar {
-            width: 4px;
-          }
-          .custom-scrollbar::-webkit-scrollbar-track {
-            background: transparent;
-          }
-          .custom-scrollbar::-webkit-scrollbar-thumb {
-            background-color: rgba(75, 85, 99, 0.3);
-            border-radius: 20px;
-          }
-          .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-            background-color: rgba(75, 85, 99, 0.5);
-          }
-          .custom-scrollbar {
-            scrollbar-width: thin;
-            scrollbar-color: rgba(75, 85, 99, 0.3) transparent;
-          }
-        `}</style>
-           
-        <nav className="space-y-1 py-2">
-          <SidebarItem 
-            icon={<Home size={16} />} 
-            text="Dashboard" 
-            to="/"
-          />
-          
-          <SidebarItem 
-            icon={<User size={16} />} 
-            text="Manage Users" 
-            to="/users"
-          />
+      <div className="adm-filter">
+        <Search size={14} className="shrink-0 opacity-60" />
+        <input ref={filterRef} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Jump to a page" aria-label="Filter menu"
+          onKeyDown={(e) => { if (e.key === "Escape") { setQ(""); e.currentTarget.blur(); } }} />
+        {q ? <button type="button" onClick={() => setQ("")} aria-label="Clear"><X size={12} /></button> : <kbd>/</kbd>}
+      </div>
 
-          <SidebarItem 
-            icon={<LayoutGrid size={16} />} 
-            text="Products" 
-            to="/products"
-            hasChildren={true}
-            expanded={isMenuExpanded("products")}
-            onClick={() => toggleMenu("products")}
-          />
-          {isMenuExpanded("products") && (
-            <div className="ml-1 mt-1 pl-2 border-l border-gray-700">
-              <NestedItem text="Overview" to="/products" />
-              <NestedItem text="Real Estate" to="/products/real-estate" />
-              <NestedItem text="Staking" to="/products/staking" />
-              <NestedItem text="Stocks" to="/products/stocks" />
-              <NestedItem text="Tradable markets" to="/products/instruments" />
-              <NestedItem text="NFTs" to="/products/nfts" />
-              <NestedItem text="Cold Storage" to="/products/cold-storage" />
-              <NestedItem text="Card Settings" to="/card-settings" />
-              <NestedItem text="AI Smart Trader" to="/ai-smart-trader" />
-              <NestedItem text="Connected Wallets" to="/products/wallets" />
-            </div>
-          )}
-          
-          <SidebarItem 
-            icon={<UserCheck size={16} />} 
-            text="Verification" 
-            to="/verification"
-            hasChildren={true}
-            expanded={isMenuExpanded("verification")}
-            onClick={() => toggleMenu("verification")}
-          />
-          {isMenuExpanded("verification") && (
-            <div className="ml-1 mt-1 pl-2 border-l border-gray-700">
-              <NestedItem text="ID Verification" to="/verification/id" />
-              <NestedItem text="Facial Verification" to="/verification/facial" />
-              <NestedItem text="Address Verification" to="/verification/address" />
-            </div>
-          )}
-          
-          <SidebarItem 
-            icon={<MessageSquare size={16} />} 
-            text="Messaging" 
-            to="/messaging"
-          />
+      <nav className="adm-side-nav">
+        {matches ? (
+          matches.length ? (
+            <ul className="space-y-0.5">
+              {matches.map((m) => (
+                <li key={m.to + m.text}>
+                  <Link to={m.to} onClick={() => setQ("")} className={`adm-link ${under(pathname, m.to) ? "is-on" : ""}`}>
+                    <m.icon size={15} strokeWidth={1.8} /><span className="flex-1 truncate">{m.text}</span><small>{m.where}</small>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : <p className="px-3 py-6 text-xs text-center adm-muted">No page matches “{q}”.</p>
+        ) : NAV.map((g) => (
+          <div key={g.title} className="adm-group">
+            <p className="adm-group-title">{g.title}</p>
+            <ul className="space-y-0.5">
+              {g.items.map((it) => {
+                const on = itemOn(pathname, it);
+                if (!it.children) {
+                  return (
+                    <li key={it.to}>
+                      <Link to={it.to} className={`adm-link ${on ? "is-on" : ""}`} aria-current={on ? "page" : undefined}>
+                        <it.icon size={15} strokeWidth={1.8} /><span className="truncate">{it.text}</span>
+                      </Link>
+                    </li>
+                  );
+                }
+                const isOpen = open === it.to;
+                return (
+                  <li key={it.to}>
+                    <button type="button" onClick={() => setOpen(isOpen ? null : it.to)} aria-expanded={isOpen} className={`adm-link w-full ${on ? "is-in" : ""}`}>
+                      <it.icon size={15} strokeWidth={1.8} /><span className="flex-1 text-left truncate">{it.text}</span>
+                      <ChevronDown size={13} className={`adm-chev ${isOpen ? "rotate-180" : ""}`} />
+                    </button>
+                    <div className={`adm-sub ${isOpen ? "is-open" : ""}`}>
+                      <ul>
+                        {it.children.map(([text, to]) => {
+                          const subOn = pathname === to;
+                          return (
+                            <li key={to}>
+                              <Link to={to} tabIndex={isOpen ? undefined : -1} className={`adm-sublink ${subOn ? "is-on" : ""}`} aria-current={subOn ? "page" : undefined}>{text}</Link>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        ))}
+      </nav>
 
-          <SidebarItem 
-            icon={<History size={16} />} 
-            text="Browsing History" 
-            to="/browsinghistory"
-          />
-
-          <SidebarItem 
-            icon={<Bell size={16} />} 
-            text="Notifications" 
-            to="/notifications"
-          />
-
-
-          
-          
-          <SidebarItem 
-            icon={<Repeat size={16} />} 
-            text="Trades" 
-            to="/trades"
-            hasChildren={true}
-            expanded={isMenuExpanded("trades")}
-            onClick={() => toggleMenu("trades")}
-          />
-          {isMenuExpanded("trades") && (
-            <div className="ml-1 mt-1 pl-2 border-l border-gray-700">
-              <NestedItem text="Package Trades" to="/trades/packages" />
-              <NestedItem text="Live Markets" to="/trades/markets" />
-              <NestedItem text="Trade Setting" to="/trades/settings" />
-            </div>
-          )}
-
-          <SidebarItem 
-            icon={<CreditCard size={16} />} 
-            text="Packages" 
-            to="/packages"
-            hasChildren={true}
-            expanded={isMenuExpanded("Packages")}
-            onClick={() => toggleMenu("Packages")}
-          />
-          {isMenuExpanded("Packages") && (
-            <div className="ml-1 mt-1 pl-2 border-l border-gray-700">
-              <NestedItem text="Accounts Package" to="/accounts-package" />
-              <NestedItem text="Signal Packages" to="/signal-packages" />
-            </div>
-          )}
-          
-          {/* <SidebarItem 
-            icon={<Package size={16} />} 
-            text="Accounts Package" 
-            to="/accounts-package"
-          />
-
-          <SidebarItem 
-            icon={<Package size={16} />} 
-            text="Signal Packages" 
-            to="/signal-packages"
-          /> */}
-          
-          <SidebarItem 
-            icon={<AlertCircle size={16} />} 
-            text="Popup" 
-            to="/popup"
-            hasChildren={true}
-            expanded={isMenuExpanded("popup")}
-            onClick={() => toggleMenu("popup")}
-          />
-          {isMenuExpanded("popup") && (
-            <div className="ml-1 mt-1 pl-2 border-l border-gray-700">
-              <NestedItem text="Form" to="/popup/form" />
-              <NestedItem text="Invoice" to="/popup/invoice" />
-              <NestedItem text="Popup Messages" to="/popup/messages" />
-            </div>
-          )}
-          
-          <SidebarItem 
-            icon={<CreditCard size={16} />} 
-            text="Transactions" 
-            to="/transactions"
-            hasChildren={true}
-            expanded={isMenuExpanded("transactions")}
-            onClick={() => toggleMenu("transactions")}
-          />
-          {isMenuExpanded("transactions") && (
-            <div className="ml-1 mt-1 pl-2 border-l border-gray-700">
-              <NestedItem text="Deposit" to="/transactions/deposit" />
-              <NestedItem text="Crypto Deposits" to="/transactions/crypto-deposits" />
-              <NestedItem text="Withdrawal" to="/transactions/withdrawal" />
-              <NestedItem text="Upgrade Invoice" to="/transactions/upgrade-invoice" />
-              <NestedItem text="Other Invoice" to="/transactions/other-invoice" />
-              <NestedItem text="Bot Invoice" to="/transactions/bot-invoice" />
-              <NestedItem text="Signal Invoice" to="/transactions/signal-invoice" />
-              <NestedItem text="Card Invoices" to="/card-invoices" />
-            </div>
-          )}
-          
-          <SidebarItem 
-            icon={<Clipboard size={16} />} 
-            text="Manage Assignments" 
-            to="/assignments"
-            hasChildren={true}
-            expanded={isMenuExpanded("assignments")}
-            onClick={() => toggleMenu("assignments")}
-          />
-          {isMenuExpanded("assignments") && (
-            <div className="ml-1 mt-1 pl-2 border-l border-gray-700">
-              <NestedItem text="Popup" to="/assignments/popup" />
-              <NestedItem text="Forms" to="/assignments/forms" />
-              <NestedItem text="Invoice" to="/assignments/invoice" />
-            </div>
-          )}
-          
-          <SidebarItem
-            icon={<DollarSign size={16} />}
-            text="Withdrawal Token"
-            to="/withdrawal-token"
-          />
-
-          <SidebarItem
-            icon={<Newspaper size={16} />}
-            text="Blog"
-            to="/blog"
-          />
-
-          <SidebarItem
-            icon={<HelpCircle size={16} />}
-            text="FAQ"
-            to="/faq"
-          />
-
-          <SidebarItem
-            icon={<Trophy size={16} />}
-            text="Trader Rewards"
-            to="/rewards"
-            hasChildren={true}
-            expanded={isMenuExpanded("rewards")}
-            onClick={() => toggleMenu("rewards")}
-          />
-          {isMenuExpanded("rewards") && (
-            <div className="ml-1 mt-1 pl-2 border-l border-gray-700">
-              <NestedItem text="Milestones & settings" to="/rewards" />
-              <NestedItem text="Reward Invoices" to="/reward-invoices" />
-            </div>
-          )}
-          
-          <SidebarItem 
-            icon={<LifeBuoy size={16} />} 
-            text="Support" 
-            to="/support"
-          />
-
-          <SidebarItem 
-            icon={<Cpu size={16} />} 
-            text="Mining" 
-            to="/mining"
-            hasChildren={true}
-            expanded={isMenuExpanded("mining")}
-            onClick={() => toggleMenu("mining")}
-          />
-          {isMenuExpanded("mining") && (
-            <div className="ml-1 mt-1 pl-2 border-l border-gray-700">
-              <NestedItem text="Overview" to="/mining/overview" />
-              <NestedItem text="Shop Catalog" to="/mining/catalog" />
-              <NestedItem text="Pools" to="/mining/pools" />
-              <NestedItem text="Equipment" to="/mining/equipment" />
-              <NestedItem text="Sessions" to="/mining/sessions" />
-              <NestedItem text="Rewards" to="/mining/rewards" />
-              <NestedItem text="Boosters" to="/mining/boosters" />
-              <NestedItem text="Analytics" to="/mining/analytics" />
-              <NestedItem text="User Stats" to="/mining/user-stats" />
-            </div>
-          )}
-
-<SidebarItem 
-  icon={<Copy size={16} />} 
-  text="Copy Trading" 
-  to="/copy-trading"
-  hasChildren={true}
-  expanded={isMenuExpanded("copy-trading")}
-  onClick={() => toggleMenu("copy-trading")}
-/>
-{isMenuExpanded("copy-trading") && (
-  <div className="ml-1 mt-1 pl-2 border-l border-gray-700">
-    <NestedItem text="Traders" to="/copy-trading" />
-    <NestedItem text="Copied Trades" to="/copy-trading/copied-trades" />
-    <NestedItem text="Trader Management" to="/copy-trading/trader-management" />
-    {/* <NestedItem text="Manage Trader Trades" to="/copy-trading/trader/TRD0003/trades" /> */}
-  </div>
-)}
-          
-          <SidebarItem 
-            icon={<Settings size={16} />} 
-            text="Settings" 
-            to="/settings"
-            hasChildren={true}
-            expanded={isMenuExpanded("settings")}
-            onClick={() => toggleMenu("settings")}
-          />
-          {isMenuExpanded("settings") && (
-            <div className="ml-1 mt-1 pl-2 border-l border-gray-700">
-              <NestedItem text="Deposit Settings" to="/settings/depositsettings" />
-              <NestedItem text="Withdrawal Settings" to="/settings/withdrawalsettings" />
-              <NestedItem text="Currency Settings" to="/settings/currency" />
-              <NestedItem text="Site Settings" to="/settings/sitesettings" />
-              <NestedItem text="Appearance" to="/settings/appearance" />
-              <NestedItem text="Trading Mode" to="/settings/trading-mode" />
-
-            </div>
-          )}
-        </nav>
+      <div className="adm-side-foot">
+        <span className="adm-avatar">{initials}</span>
+        <div className="min-w-0 flex-1">
+          <p className="text-[12.5px] font-semibold truncate adm-strong">{name}</p>
+          <p className="text-[11px] truncate adm-muted">{brand ? `${brand} admin` : "Administrator"}</p>
+        </div>
+        <button type="button" onClick={() => logout?.()} className="adm-icon-btn hover:!text-red-400" aria-label="Sign out" title="Sign out"><LogOut size={15} /></button>
       </div>
     </aside>
   );

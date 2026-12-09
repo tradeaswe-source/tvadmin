@@ -279,12 +279,12 @@ export function NotificationsAdmin() {
             )}
             <Field label="Type">
               <select className={inputCls} value={f.type} onChange={set('type')}>
-                {['system', 'promo', 'security', 'account', 'transaction', 'trading', 'staking', 'real_estate'].map((t) => <option key={t} value={t}>{t}</option>)}
+                {['system', 'promo', 'security', 'account', 'transaction', 'trading', 'staking'].map((t) => <option key={t} value={t}>{t}</option>)}
               </select>
             </Field>
             <Field label="Title"><input className={inputCls} maxLength={140} value={f.title} onChange={set('title')} /></Field>
             <Field label="Message"><textarea className={`${inputCls} h-auto py-2 min-h-[96px]`} maxLength={2000} value={f.content} onChange={set('content')} /></Field>
-            <Field label="Open page when tapped (optional)" hint="An in-app path such as /staking or /real-estate"><input className={inputCls} value={f.link} placeholder="/staking" onChange={set('link')} /></Field>
+            <Field label="Open page when tapped (optional)" hint="An in-app path such as /staking or /mining"><input className={inputCls} value={f.link} placeholder="/staking" onChange={set('link')} /></Field>
             <Button className="w-full" busy={busy === 'send'} disabled={!f.title || (f.audience === 'one' && !f.userId)} onClick={send}><Send size={13} />Send notification</Button>
           </div>
         </Card>

@@ -180,8 +180,7 @@ const PopupInvoiceManager = () => {
 
   const assignedToClass = (assignedTo) => ({
     'All Users': 'bg-blue-900 text-blue-100',
-    'Withdrawal': 'bg-purple-900 text-purple-100',
-    'Signal Strength': 'bg-indigo-900 text-indigo-100'
+    'Withdrawal': 'bg-purple-900 text-purple-100'
   }[assignedTo]);
 
   if (isLoading && invoices.length === 0) {
@@ -402,7 +401,6 @@ const PopupInvoiceManager = () => {
                   >
                     <option value="All Users">All Users</option>
                     <option value="Withdrawal">Withdrawal</option>
-                    <option value="Signal Strength">Signal Strength</option>
                   </select>
                 </div>
               </div>

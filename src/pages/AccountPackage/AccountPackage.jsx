@@ -18,8 +18,7 @@ const AccountPackage = () => {
     amount: '',
     status: 'Active',
     benefits: [''],
-    threshold: '',
-    requiredSignal: ''
+    threshold: ''
   });
   const [editingId, setEditingId] = useState(null);
   const [showCreateForm, setShowCreateForm] = useState(false);
@@ -150,7 +149,6 @@ const handleAddPackage = async () => {
     formData.append('benefits', JSON.stringify(newPackage.benefits.filter(b => b.trim() !== '')));
     
     if (newPackage.threshold) formData.append('threshold', parseFloat(newPackage.threshold));
-    if (newPackage.requiredSignal) formData.append('requiredSignal', parseFloat(newPackage.requiredSignal));
 
     let response;
     if (editingId) {
@@ -207,7 +205,6 @@ const handleAddPackage = async () => {
         ? [...pkg.benefits, ''] 
         : [''],
       threshold: pkg.threshold ? pkg.threshold.toString() : '',
-      requiredSignal: pkg.requiredSignal ? pkg.requiredSignal.toString() : '',
     });
     setEditingId(pkg._id);
     setShowCreateForm(true);
@@ -220,8 +217,7 @@ const handleAddPackage = async () => {
       amount: '',
       status: 'Active',
       benefits: [''],
-      threshold: '',
-      requiredSignal: ''
+      threshold: ''
     });
     setEditingId(null);
     setShowCreateForm(false);

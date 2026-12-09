@@ -1,7 +1,7 @@
-// Admin → Site Settings: site name and links, logo and icon, signal costs, and email (SMTP).
+// Admin → Site Settings: site name and links, logo and icon, access rules, and email (SMTP).
 // Every field here is read by the platform; GET/POST /api/admin/settings.
 import { useEffect, useMemo, useState } from 'react';
-import { ChevronRight, Save, Globe, Image as ImageIcon, Mail, Signal, Loader2, Send, RotateCcw, Trash2, Upload } from 'lucide-react';
+import { ChevronRight, Save, Globe, Image as ImageIcon, Mail, KeyRound, Loader2, Send, RotateCcw, Trash2, Upload, ShieldCheck } from 'lucide-react';
 import { getSettings, saveSettings, sendTestEmail } from './settingsService';
 import SettingCard from './SettingCard';
 import { useAuth } from '../../../context/AuthContext';
@@ -11,37 +11,38 @@ import { toast } from '../../../lib/toast';
 const TABS = [
   { id: 'general', label: 'General', icon: Globe },
   { id: 'branding', label: 'Logo & icon', icon: ImageIcon },
-  { id: 'signal', label: 'Signal strength', icon: Signal },
+  { id: 'access', label: 'Access rules', icon: KeyRound },
   { id: 'email', label: 'Email', icon: Mail }
 ];
 
 // The fields this page owns; nothing else in the settings document is sent back.
 const FIELDS = ['websiteName', 'frontendURL', 'logoutUrl', 'referralCommission',
   'smtpHost', 'smtpPort', 'smtpEncryption', 'smtpUsername', 'smtpMailFromName', 'smtpMailFromAddress'];
-// Products that use signal come from the server (services/signal.js), so new ones appear here
-// automatically. Help text for the few whose rule differs from "used per action, 0 = free".
-const SIGNAL_HELP = {
-  trading: 'Used by each live crypto trade. 0 turns live crypto trading off.',
-  copyTrading: 'Needed to start copying a trader (not used up). 0 = no requirement.',
-  mining: 'Used each time a user starts mining.',
-  tradingPackages: 'Used each time a user starts an investment plan.',
-  aiTrader: 'Used each time a user subscribes to an AI bot.',
-  deposit: 'Used each time a user submits a deposit.',
-  withdrawal: 'Used each time a user requests a withdrawal (on top of each method’s own minimum).',
-  cards: 'Used each time a user requests a card.',
-  rewardClaim: 'Used each time a user claims a reward.',
-  walletConnect: 'Used each time a user connects a wallet.',
-  coldStorage: 'Used each time a user creates a vault.'
+// Features the admin can lock behind a deposit (from the server: services/accessRules.js).
+const ACCESS_DEFAULTS = {
+  trading: { label: 'Trading', defaults: { amount: 500, basis: 'deposits' } },
+  copyTrading: { label: 'Copy trading', defaults: { amount: 3000, basis: 'deposits' } },
+  mining: { label: 'Mining', defaults: { amount: 5000, basis: 'deposits' } }
 };
-const signalList = (s) => Object.entries(s?.signalFeatures || { trading: 'Live crypto trading', copyTrading: 'Copy trading', mining: 'Mining' })
-  .map(([key, label]) => ({ key, label, help: SIGNAL_HELP[key] || 'Used by each purchase or trade.' }));
+const ACCESS_HELP = {
+  trading: 'Live trading on every market and investment plans.',
+  copyTrading: 'Starting to copy a trader.',
+  mining: 'Buying machines and starting a mining session.'
+};
+const accessList = (s) => Object.entries(s?.accessFeatures || ACCESS_DEFAULTS).map(([key, f]) => ({ key, ...f, help: ACCESS_HELP[key] || '' }));
 
 const pick = (s) => ({
   ...Object.fromEntries(FIELDS.map((k) => [k, s?.[k] ?? ''])),
-  signalStrength: Object.fromEntries(signalList(s).map(({ key }) => [key, s?.signalStrength?.[key] ?? 0]))
+  accessRules: {
+    ...Object.fromEntries(accessList(s).map(({ key, defaults }) => [key, {
+      amount: s?.accessRules?.[key]?.amount ?? defaults.amount,
+      basis: s?.accessRules?.[key]?.basis || defaults.basis
+    }])),
+    withdrawalNeedsVerification: s?.accessRules?.withdrawalNeedsVerification !== false
+  }
 });
 
-const inputCls = 'w-full bg-[#303943] border border-[#3A4451] text-[#E2E8F0] placeholder:text-[#6B7280] p-2 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none';
+const inputCls ='w-full bg-[#303943] border border-[#3A4451] text-[#E2E8F0] placeholder:text-[#6B7280] p-2 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none';
 const labelCls = 'block text-sm font-medium text-[#9CA3AF] mb-1';
 const hintCls = 'text-xs text-[#6B7280] mt-1';
 
@@ -112,7 +113,7 @@ const SiteSettings = () => {
   useEffect(() => { if (token) load(); }, [token]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const set = (k, v) => setForm((f) => ({ ...f, [k]: v }));
-  const setSignal = (k, v) => setForm((f) => ({ ...f, signalStrength: { ...f.signalStrength, [k]: v } }));
+  const setRule = (k, field, v) => setForm((f) => ({ ...f, accessRules: { ...f.accessRules, [k]: { ...f.accessRules[k], [field]: v } } }));
 
   const dirty = useMemo(() => {
     if (!form || !saved) return false;
@@ -235,17 +236,42 @@ const SiteSettings = () => {
         </>
       )}
 
-      {tab === 'signal' && (
-        <SettingCard title="Signal strength" icon={<Signal className="h-5 w-5 text-teal-400" />}>
-          <p className="text-sm text-[#9CA3AF] mb-5">Each user has a signal strength from 0% to 100%, raised with signal packages. Set how much each action uses; 0 makes it free. Users without enough signal are told how much they need.</p>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {signalList(saved).map(({ key, label, help }) => (
-              <Field key={key} label={`${label} (%)`} hint={help}>
-                <input type="number" min="0" max="100" step="any" className={inputCls} value={form.signalStrength[key]} onChange={(e) => setSignal(key, e.target.value)} />
-              </Field>
-            ))}
-          </div>
-        </SettingCard>
+      {tab === 'access' && (
+        <>
+          <SettingCard title="Unlock with a deposit" icon={<KeyRound className="h-5 w-5 text-teal-400" />}>
+            <p className="text-sm text-[#9CA3AF] mb-5">
+              Each feature stays locked until the user has deposited (or holds) this amount. Amounts are in the platform&rsquo;s
+              default currency and converted for each user. Set 0 to remove a requirement. Deposits themselves are always open to everyone,
+              including restricted and limited accounts.
+            </p>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              {accessList(saved).map(({ key, label, help, defaults }) => (
+                <div key={key} className="rounded-lg border border-[#3A4451] p-4 space-y-3">
+                  <p className="text-sm font-semibold text-[#E2E8F0]">{label}</p>
+                  <Field label="Required amount" hint={`${help} Default ${defaults.amount.toLocaleString()}.`}>
+                    <input type="number" min="0" step="any" className={inputCls} value={form.accessRules[key].amount} onChange={(e) => setRule(key, 'amount', e.target.value)} />
+                  </Field>
+                  <Field label="Counted from">
+                    <select className={inputCls} value={form.accessRules[key].basis} onChange={(e) => setRule(key, 'basis', e.target.value)}>
+                      <option value="deposits">Total approved deposits</option>
+                      <option value="balance">Current account balance</option>
+                    </select>
+                  </Field>
+                </div>
+              ))}
+            </div>
+          </SettingCard>
+          <SettingCard title="Withdrawals" icon={<ShieldCheck className="h-5 w-5 text-emerald-400" />}>
+            <label className="flex items-start gap-3 cursor-pointer">
+              <input type="checkbox" className="mt-1 h-4 w-4 accent-blue-500" checked={form.accessRules.withdrawalNeedsVerification}
+                onChange={(e) => setForm((f) => ({ ...f, accessRules: { ...f.accessRules, withdrawalNeedsVerification: e.target.checked } }))} />
+              <span>
+                <span className="block text-sm font-medium text-[#E2E8F0]">Require identity verification before any withdrawal</span>
+                <span className={hintCls}>Users must have an approved ID (Verification → ID) before they can request a withdrawal.</span>
+              </span>
+            </label>
+          </SettingCard>
+        </>
       )}
 
       {tab === 'email' && (

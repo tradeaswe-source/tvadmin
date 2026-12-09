@@ -1,5 +1,5 @@
 // Autopilot for one copy-trading trader: on/off, strategy settings, live market
-// signals, open and recent automatic trades, and the activity log. Trades are
+// readings, open and recent automatic trades, and the activity log. Trades are
 // placed and closed by the server (services/traderAutopilot.js) at live prices.
 import { useEffect, useState } from 'react';
 import { Bot, Play, Power, Save, RefreshCw } from 'lucide-react';
@@ -26,7 +26,7 @@ const signed = (n) => `${n >= 0 ? '+' : ''}${Number(n || 0).toFixed(2)}%`;
 export default function AutopilotPanel({ traderId, onChanged }) {
   const api = useApi();
   const { busy, run } = useAction();
-  const d = useLoad(() => api.get(`/admin/copy-trading/traders/${traderId}/autopilot`, { params: { signals: 1 } }).then((r) => r.data.data), [traderId]);
+  const d = useLoad(() => api.get(`/admin/copy-trading/traders/${traderId}/autopilot`, { params: { readings: 1 } }).then((r) => r.data.data), [traderId]);
   const [f, setF] = useState(null);
   const data = d.data;
   useEffect(() => {
@@ -62,7 +62,7 @@ export default function AutopilotPanel({ traderId, onChanged }) {
       </div>}>
       <p className="text-[11px] text-[#8C96A8] mb-3">
         When on, this trader trades by itself every minute: it reads real Binance candles (EMA 9/21 and RSI 14), opens at the live price,
-        and closes at the live price on take profit, stop loss, max hold time or when the signal turns. Copiers get every trade, and the
+        and closes at the live price on take profit, stop loss, max hold time or when the trend turns. Copiers get every trade, and the
         trader's ROI, win rate and closed trades update from the real results.
         {data.lastRunAt && <> Last run {date(data.lastRunAt)}.</>}
       </p>
@@ -95,16 +95,16 @@ export default function AutopilotPanel({ traderId, onChanged }) {
 
       <div className="grid lg:grid-cols-2 gap-4 mt-4">
         <div>
-          <p className="text-xs font-semibold text-white mb-2">Live market signals</p>
+          <p className="text-xs font-semibold text-white mb-2">Live market readings</p>
           <div className="space-y-1">
-            {(data.signals || []).map((s) => (
+            {(data.readings || []).map((s) => (
               <div key={s.symbol} className="flex items-center justify-between text-[11px] rounded-lg bg-[#22282E] px-3 py-1.5">
                 <span className="text-white font-medium w-20">{s.symbol}</span>
                 {s.error ? <span className="text-red-400">{s.error}</span> : (
                   <>
                     <span className="text-[#A5AFC4]">{px(s.price)}</span>
                     <span className="text-[#6B7280]">RSI {s.rsi}</span>
-                    <Badge tone={s.signal === 'buy' ? 'green' : s.signal === 'sell' ? 'red' : 'gray'}>{s.signal || 'no signal'}</Badge>
+                    <Badge tone={s.bias === 'buy' ? 'green' : s.bias === 'sell' ? 'red' : 'gray'}>{s.bias || 'neutral'}</Badge>
                   </>
                 )}
               </div>

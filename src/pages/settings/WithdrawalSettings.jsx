@@ -20,7 +20,6 @@ const WithdrawalSettings = () => {
     icon: null,
     status: 'Active',
     details: [{ label: '' }],
-    requiredSignal: 100,
     minAmount: '',
     maxAmount: ''
   });
@@ -69,7 +68,6 @@ const WithdrawalSettings = () => {
         title: method.title,
         status: method.isActive ? 'Active' : 'Inactive',
         details: method.details || [],
-        requiredSignal: method.requiredSignal ?? 100,
         minAmount: method.minAmount ?? 0,
         maxAmount: method.maxAmount ?? 0,
         currency: method.currency,
@@ -128,7 +126,6 @@ const WithdrawalSettings = () => {
         formDataToSend.append('icon', formData.icon);
         formDataToSend.append('minAmount', parseFloat(formData.minAmount));
         formDataToSend.append('maxAmount', parseFloat(formData.maxAmount));
-        formDataToSend.append('requiredSignal', parseInt(formData.requiredSignal) || 100);
   
         response = editingMethod
           ? await axios.put(url, formDataToSend, { headers })
@@ -140,7 +137,6 @@ const WithdrawalSettings = () => {
           details: validDetails,
           minAmount: parseFloat(formData.minAmount),
           maxAmount: parseFloat(formData.maxAmount),
-          requiredSignal: parseInt(formData.requiredSignal) || 100,
         };
         if (!editingMethod) {
           jsonData.methodId = formData.title.toLowerCase().replace(/\s+/g, '_');
@@ -262,7 +258,6 @@ const WithdrawalSettings = () => {
       icon: null,
       status: 'Active',
       details: [{ label: '' }],
-      requiredSignal: 100,
       minAmount: '',
       maxAmount: '',
       currency: selectedMethod.currency,
@@ -279,7 +274,6 @@ const WithdrawalSettings = () => {
         icon: null,
         status: method.status,
         details: method.details.map(d => ({ label: d.label })),
-        requiredSignal: method.requiredSignal || 100,
         minAmount: method.minAmount ?? '',
         maxAmount: method.maxAmount ?? '',
         currency: method.currency,
@@ -548,12 +542,6 @@ const WithdrawalSettings = () => {
             ))}
           </div>
 
-          <div className="flex justify-between mt-4">
-            <span className="text-sm text-[#6B7280]">Required Signal</span>
-            <span className="text-sm font-medium text-[#aab8c5]">
-              {(selectedMethod.requiredSignal ?? 100)}%
-            </span>
-          </div>
 
           <div className="flex justify-between">
             <span className="text-sm text-[#6B7280]">Min Withdrawal</span>
@@ -652,20 +640,6 @@ const WithdrawalSettings = () => {
                 </select>
               </div>
 
-              <div>
-                <label className="block text-sm font-medium text-[#6B7280] mb-1">
-                  Required Signal (%) <span className="text-red-400">*</span>
-                </label>
-                <input 
-                  type="number"
-                  min="1"
-                  max="100"
-                  value={formData.requiredSignal}
-                  onChange={(e) => setFormData({ ...formData, requiredSignal: e.target.value })}
-                  className={styles.input}
-                  placeholder="e.g. 80"
-                />
-              </div>
 
               <div>
               <label className="block text-sm font-medium text-[#6B7280] mb-1">
