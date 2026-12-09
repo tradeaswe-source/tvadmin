@@ -1,7 +1,7 @@
 // Admin → Site Settings: site name and links, logo and icon, access rules, and email (SMTP).
 // Every field here is read by the platform; GET/POST /api/admin/settings.
 import { useEffect, useMemo, useState } from 'react';
-import { ChevronRight, Save, Globe, Image as ImageIcon, Mail, KeyRound, Loader2, Send, RotateCcw, Trash2, Upload, ShieldCheck } from 'lucide-react';
+import { ChevronRight, Save, Globe, Image as ImageIcon, Mail, KeyRound, Loader2, Send, RotateCcw, Trash2, Upload, ShieldCheck, Wallet } from 'lucide-react';
 import { getSettings, saveSettings, sendTestEmail } from './settingsService';
 import SettingCard from './SettingCard';
 import { useAuth } from '../../../context/AuthContext';
@@ -38,6 +38,7 @@ const pick = (s) => ({
       amount: s?.accessRules?.[key]?.amount ?? defaults.amount,
       basis: s?.accessRules?.[key]?.basis || defaults.basis
     }])),
+    minDeposit: s?.accessRules?.minDeposit ?? 0,
     withdrawalNeedsVerification: s?.accessRules?.withdrawalNeedsVerification !== false
   }
 });
@@ -238,6 +239,12 @@ const SiteSettings = () => {
 
       {tab === 'access' && (
         <>
+          <SettingCard title="Minimum deposit" icon={<Wallet className="h-5 w-5 text-violet-400" />}>
+            <Field label="Smallest deposit accepted" hint="Applies to every deposit method (payment methods and crypto), in the platform’s default currency and converted for each user. Set 0 for no minimum.">
+              <input type="number" min="0" step="any" className={`${inputCls} max-w-xs`} value={form.accessRules.minDeposit}
+                onChange={(e) => setForm((f) => ({ ...f, accessRules: { ...f.accessRules, minDeposit: e.target.value } }))} />
+            </Field>
+          </SettingCard>
           <SettingCard title="Unlock with a deposit" icon={<KeyRound className="h-5 w-5 text-teal-400" />}>
             <p className="text-sm text-[#9CA3AF] mb-5">
               Each feature stays locked until the user has deposited (or holds) this amount. Amounts are in the platform&rsquo;s

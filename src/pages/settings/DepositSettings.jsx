@@ -4,6 +4,14 @@ import axios from 'axios';
 import { toast } from '../../lib/toast';
 import { API_BASE_URL, STATIC_BASE_URL } from '../../api/config';
 
+// Ready-made icons served by the backend from /icons/coins. Picking one fills the title too
+// when it is empty; for any other method the admin uploads their own icon.
+const PRESET_ICONS = [
+  ['Bitcoin', 'btc'], ['Ethereum', 'eth'], ['Solana', 'sol'], ['BNB', 'bnb'], ['Litecoin', 'ltc'],
+  ['Tether USDT (ERC20)', 'usdt-erc20'], ['Tether USDT (TRC20)', 'usdt-trc20'],
+  ['USDC (ERC20)', 'usdc-erc20'], ['USDC (TRC20)', 'usdc-trc20'], ['XRP', 'xrp'],
+].map(([name, key]) => ({ name, path: `/icons/coins/${key}.svg` }));
+
 // Helper function to get admin token
 const getAdminToken = () => {
   return localStorage.getItem('adminToken') || sessionStorage.getItem('adminToken');
@@ -137,6 +145,7 @@ const DepositSettings = () => {
           isActive: formData.status === 'Active',
           details: validDetails,
         };
+        if (typeof formData.icon === 'string' && formData.icon) jsonData.icon = formData.icon;
         if (!editingMethod) {
           jsonData.methodId = formData.title.toLowerCase().replace(/\s+/g, '_');
         }
@@ -231,7 +240,7 @@ const DepositSettings = () => {
       setEditingMethod(method);
       setFormData({
         title: method.title,
-        icon: null,
+        icon: PRESET_ICONS.some((p) => p.path === method.icon) ? method.icon : null,
         status: method.status,
         details: method.details.length ? [...method.details] : [{ label: '', value: '' }],
       });
@@ -524,13 +533,30 @@ const DepositSettings = () => {
               </div>
               <div>
                 <label className="block text-sm font-medium text-[#6B7280] mb-1">Icon</label>
-                <input
-                  type="file"
-                  accept="image/png,image/jpeg,image/jpg,image/svg+xml"
-                  className={styles.input}
-                  onChange={handleIconChange}
-                />
-                {formData.icon && (
+                <p className="text-xs text-[#6B7280] mb-2">Pick one of these, or upload your own for any other method.</p>
+                <div className="grid grid-cols-5 gap-2">
+                  {PRESET_ICONS.map((p) => {
+                    const on = formData.icon === p.path;
+                    return (
+                      <button key={p.path} type="button" title={p.name} aria-pressed={on}
+                        onClick={() => setFormData((f) => ({ ...f, icon: on ? null : p.path, title: !on && !f.title.trim() ? p.name : f.title }))}
+                        className={`flex flex-col items-center gap-1 rounded-lg border p-2 transition-colors ${on ? 'border-violet-500 bg-violet-500/10' : 'border-white/10 hover:border-white/25'}`}>
+                        <img src={`${STATIC_BASE_URL}${p.path}`} alt="" className="h-8 w-8" />
+                        <span className="text-[10px] leading-tight text-center text-[#A5AFC4] line-clamp-2">{p.name}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+                <label className="mt-3 flex items-center gap-2 text-xs text-[#6B7280]">
+                  <span className="shrink-0">Or upload</span>
+                  <input
+                    type="file"
+                    accept="image/png,image/jpeg,image/jpg,image/svg+xml"
+                    className={styles.input}
+                    onChange={handleIconChange}
+                  />
+                </label>
+                {formData.icon instanceof File && (
                   <div className="mt-2">
                     <span className="text-sm text-[#A5AFC4]">Selected: {formData.icon.name}</span>
                   </div>
